@@ -108,6 +108,7 @@ header .nv.on{background:#1f1f2b;color:#fff}
 </div></div>
 <div id="viewer" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;align-items:center;justify-content:center;padding:16px"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 const $=s=>document.getElementById(s);
 const td=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
@@ -227,6 +228,63 @@ function lst(){const q=($('q').value||'').toLowerCase(),f=$('fs').value;let T=0,
  $('list').innerHTML=rows||'<div class="hint">No bills found.</div>'}
 function csv(){const h='Type,No,Date,Client,Phone,Total,Received,Pending,Status';const r=DB.saved.map(s=>{const k=stat(s);return [s.type,s.no,s.issue,s.cn,s.cp,k.t,s.adv||0,Math.max(0,k.r),k.st].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')});copyTxt([h,...r].join('\n'),'History CSV copied. Paste it into Excel or Google Sheets.')}
 function loadB(i){inv=JSON.parse(JSON.stringify(DB.saved[i]));inv.pay=inv.pay||[];fill();draw();window.scrollTo(0,0)}
+
+function pdfName(){
+  const clean=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,'-').trim().replace(/\s+/g,'-');
+  return `${clean(inv.type)}-${clean(inv.no)}-${clean(inv.cn||'Client')}.pdf`;
+}
+async function makePDFBlob(){
+  if(typeof html2pdf==='undefined') throw new Error('PDF library could not load. Check your internet connection and try again.');
+  const node=$('inv');
+  const opt={
+    margin:[8,8,8,8],
+    filename:pdfName(),
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:null,scrollY:0},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['avoid-all','css','legacy']}
+  };
+  return await html2pdf().set(opt).from(node).toPdf().output('blob');
+}
+async function downloadPDF(){
+  try{
+    $('msg').textContent='Preparing PDF…';
+    const blob=await makePDFBlob();
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=pdfName();document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    $('msg').textContent='PDF downloaded ✔';
+    note('PDF downloaded');
+  }catch(e){$('msg').textContent=e.message||'Could not create PDF.';note('PDF creation failed');}
+}
+async function sharePDFWhatsApp(){
+  const p=wnum(inv.cp);
+  if(!p){$('msg').textContent='Enter the client’s WhatsApp number first.';note('Enter client WhatsApp number');return;}
+  try{
+    $('msg').textContent='Preparing PDF for WhatsApp…';
+    const blob=await makePDFBlob();
+    const file=new File([blob],pdfName(),{type:'application/pdf'});
+    const msg=`Hello ${inv.cn||''}, please find your ${inv.type} #${inv.no} from ${DB.co.name}.`;
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:pdfName(),text:msg});
+      $('msg').textContent='Share sheet opened. Select WhatsApp and send the PDF.';
+      note('Choose WhatsApp in the share menu');
+    }else{
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=pdfName();document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank');
+      $('msg').textContent='PDF downloaded and WhatsApp chat opened. Attach the downloaded PDF to send it.';
+      note('Attach the downloaded PDF in WhatsApp');
+    }
+    saveBill();
+  }catch(e){
+    if(e && e.name==='AbortError'){$('msg').textContent='Sharing cancelled.';return;}
+    $('msg').textContent=e.message||'Could not share PDF. Try Download PDF instead.';
+    note('Could not share PDF');
+  }
+}
+
 function wa(){const t=total(),a=Math.min(+inv.adv||0,t),rem=t-a;let p=(inv.cp||'').replace(/\D/g,'');if(p.length===10)p='91'+p;
  if(!p){$('msg').textContent='Enter the client’s WhatsApp number first.';return}
  const L=inv.items.map((x,i)=>`${i+1}. ${x.d} – ${x.qty} × ${inr(x.price)} = ${inr(x.qty*x.price)}`).join('\n');
