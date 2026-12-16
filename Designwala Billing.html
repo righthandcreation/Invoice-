@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Designwala Billing</title>
+<meta name="claude:search" content="A billing and quotation app for a small printing and design company. Create quotations and invoices, add client name and logo, change brand colours, track advance and full payment, send the bill to a client on WhatsApp and copy a Tally import file. Similar to an invoice maker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--tx:#1c1c1e;--mut:#6b6b70;--bd:#dcdce0;--ac:#d4145a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--card:#1c1c1f;--tx:#f2f2f4;--mut:#9a9aa0;--bd:#333338}}
+:root[data-theme="dark"]{--bg:#111113;--card:#1c1c1f;--tx:#f2f2f4;--mut:#9a9aa0;--bd:#333338}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:10px;flex-wrap:wrap}
+.wrap{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:0 18px 30px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{padding:9px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.g{background:#1a9d4b;border-color:#1a9d4b;color:#fff}
+button.s{padding:4px 8px;font-size:12px}
+input[type=color]{padding:2px;height:36px}
+.item{border:1px dashed var(--bd);border-radius:8px;padding:8px;margin-top:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sv{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--bd);font-size:13px;gap:6px}
+.tag{font-size:11px;padding:2px 7px;border-radius:10px;background:var(--bd)}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sw i{width:34px;height:22px;border-radius:6px;cursor:pointer;border:1px solid var(--bd)}
+/* invoice */
+#inv{--c1:#d4145a;--c2:#fbb034;--bg:#000;background:var(--bg);color:#fff;padding:28px;border-radius:6px;font-family:system-ui,sans-serif;position:relative;overflow:hidden;max-width:760px;margin:auto}
+#inv .gr{background:linear-gradient(90deg,var(--c1),var(--c2))}
+#inv .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#inv h3{margin:0;font-size:38px;letter-spacing:1px;display:inline}
+#inv .no{display:inline-block;padding:3px 10px;font-weight:700;font-size:20px;vertical-align:middle;margin-left:8px;color:#fff}
+#inv .bt{display:flex;justify-content:space-between;align-items:center;margin:26px 0}
+#inv .cn{color:var(--c2);font-size:22px;font-weight:600;margin:4px 0}
+#inv .cl{max-height:80px;max-width:180px;object-fit:contain}
+#inv .hd,#inv .tot{display:grid;grid-template-columns:3fr 2fr 1fr 1.5fr;padding:10px 12px;font-weight:600}
+#inv .tot{grid-template-columns:1fr auto;font-size:19px}
+#inv .ln{display:grid;grid-template-columns:3fr 2fr 1fr 1.5fr;padding:12px;font-size:14px;gap:4px}
+#inv .ln small{display:block;color:#aaa;font-style:italic;white-space:pre-line;font-size:11px;margin-top:4px}
+#inv .sm{display:flex;justify-content:space-between;padding:12px;font-size:16px;border-bottom:2px solid;border-image:linear-gradient(90deg,var(--c1),var(--c2)) 1}
+#inv .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;gap:10px;font-size:11px;color:#ddd}
+#inv .ft img{max-height:56px;max-width:170px;object-fit:contain;margin-bottom:8px}
+#inv .paid{position:absolute;right:30px;top:130px;border:4px solid #2ecc71;color:#2ecc71;font-weight:800;font-size:30px;padding:2px 14px;transform:rotate(-12deg);border-radius:8px;opacity:.9}
+#inv .note{text-align:center;color:#aaa;font-size:10px;margin-top:14px}
+@media(max-width:560px){#inv{padding:14px}#inv h3{font-size:26px}#inv .ln,#inv .hd{font-size:11px;padding:8px 4px}#inv .paid{top:90px;font-size:22px}}
+#inv .qr{text-align:center;font-size:10px;font-weight:600}#inv .qr div{background:#fff;padding:5px;border-radius:6px;display:inline-block;margin:4px 0}#inv .qr img{width:92px;height:92px;display:block}.pg{padding:0 18px 30px;max-width:1100px;margin:auto}.nv{font-size:13px}
+:root{--ac:#4338ff;--bg:#eef1f9;--bd:#e6e9f2}
+body{background-image:radial-gradient(circle at 85% 0,rgba(67,56,255,.2),transparent 45%),radial-gradient(circle at 0 100%,rgba(60,140,255,.18),transparent 40%);background-attachment:fixed}
+.card,.kc{border:0;border-radius:22px;box-shadow:0 8px 30px rgba(40,50,120,.07)}
+input,textarea,select,button{border-radius:12px}
+header{position:fixed;left:14px;top:14px;bottom:14px;width:196px;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;background:var(--card);border-radius:24px;padding:18px 12px;z-index:50;overflow:auto;box-shadow:0 8px 30px rgba(40,50,120,.08)}
+header h1{font-size:15px;margin:0 0 12px 6px}header .row{flex-direction:column;flex-wrap:nowrap!important;gap:4px}header .row>*{flex:none}
+header button{text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:14px}
+header .nv.on{background:#1f1f2b;color:#fff}
+.wrap,.pg{margin-left:226px;padding-top:22px}.pg{max-width:none}
+.dg{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+.kc{background:var(--card);padding:16px}.kc.pr{background:#4338ff;color:#fff}.kc .v{font-size:26px;font-weight:700;margin-top:14px}.kc small{opacity:.7}
+.sc{border-radius:18px;padding:12px 14px;color:#1c1c1e;font-weight:600}.sc b{font-size:28px;display:block;margin-top:6px}
+.ch{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:170px;margin-top:10px}.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.bar i{width:100%;max-width:48px;background:#4338ff;border-radius:10px;min-height:4px}.bar small{color:var(--mut);font-size:11px;margin-top:6px}
+.dn{width:150px;height:150px;border-radius:50%;margin:8px auto;position:relative}.dn:after{content:'';position:absolute;inset:34px;background:var(--card);border-radius:50%}
+.tw{overflow-x:auto}.tr{display:grid;grid-template-columns:70px 1.4fr 90px 100px 100px 100px 140px;gap:8px;align-items:center;padding:10px 12px;min-width:720px;font-size:13px;border-bottom:1px solid var(--bd)}.tr.h{background:var(--bg);border-radius:12px;color:var(--mut);font-size:12px;border:0}
+.tag.Paid{background:#d9f7e4;color:#118a4a}.tag.Advance{background:#fff1c9;color:#9a6a00}.tag.Unpaid{background:#ffe0e0;color:#c62828}
+@media(max-width:860px){header{position:static;width:auto;flex-direction:row;flex-wrap:wrap;margin:10px 14px}header .row{flex-direction:row;flex-wrap:wrap!important}.wrap,.pg{margin-left:0}.dg{grid-template-columns:1fr 1fr}.ch{grid-template-columns:1fr}}
+@media print{.wrap{margin-left:0!important}body{background-image:none}}#toast{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;z-index:120;font-size:13px}
+@media print{body{background:#fff}header,.form,.noprint{display:none!important}.wrap{display:block;padding:0}#inv{-webkit-print-color-adjust:exact;print-color-adjust:exact;max-width:none}}
+</style></head><body>
+<header><h1>🧾 Billing &amp; Quotation</h1>
+<div class="row" style="flex:none;flex-wrap:wrap"><button class="nv" data-v="dash" onclick="go('dash')">📊 Dashboard</button><button class="nv" data-v="bill" onclick="go('bill')">🧾 Billing</button><button class="nv" data-v="cli" onclick="go('cli')">👥 Clients</button><button class="nv" data-v="adm" onclick="go('adm')">⚙️ Admin</button><button onclick="newBill();go('bill')">＋ New bill</button><button onclick="tg()">Light / Dark</button></div></header>
+<div id="v_dash" class="pg" style="display:none"></div><div id="v_cli" class="pg" style="display:none"></div><div id="v_adm" class="pg" style="display:none"></div><div id="toast"></div>
+<div class="wrap" id="v_bill">
+<div class="form">
+ <div class="card"><h2>1. Client</h2>
+  <div class="row"><div><label>Document</label><select id="type"><option>Quotation</option><option>Invoice</option></select></div><div><label>Number</label><input id="no"></div></div>
+  <div class="row"><div><label>Issued</label><input type="date" id="issue"></div><div><label>Due</label><input type="date" id="due"></div></div>
+  <label>Pick a saved client</label><select id="cpick"></select><label>Client name</label><input id="cn" placeholder="e.g. Alien Solar">
+  <label>Client WhatsApp number</label><input id="cp" inputmode="tel" placeholder="97253 73487">
+  <label>Client address</label><input id="ca" placeholder="Ahmedabad">
+  <label>Client logo (optional)</label><input type="file" id="clogo" accept="image/*">
+  <div class="btns"><button class="s" onclick="inv.clogo='';save();draw()">Remove client logo</button></div>
+ </div>
+ <div class="card"><h2>2. Items</h2><div id="items"></div><div class="btns"><button onclick="addItem()">＋ Add item</button></div></div>
+ <div class="card"><h2>3. Payment</h2>
+  <label>Total received so far (₹)</label><input type="number" id="adv" min="0">
+  <label>Add a payment (advance or part payment)</label><div class="row"><input type="number" id="pamt" placeholder="Amount ₹"><input type="date" id="pdate"></div><label>Client payment screenshot (optional)</label><input type="file" id="pshot" accept="image/*"><div id="pprev" class="hint"></div><div class="btns"><button class="p" onclick="addPay()">＋ Record payment</button><button class="g" onclick="fullPay()">✔ Full payment received</button><button onclick="inv.adv=0;inv.pay=[];fill();draw()">Reset</button></div><div id="paylog"></div>
+  <div class="hint" id="payhint"></div>
+ </div>
+ <div class="card"><h2>4. My company &amp; brand colours</h2>
+  <label>Company name</label><input id="co_name"><label>Phone(s)</label><input id="co_phone"><label>Email</label><input id="co_email"><label>Address</label><textarea id="co_addr"></textarea><label>UPI ID (for the Scan to Pay QR)</label><input id="co_upi" placeholder="yourname@bank">
+  <label>Company logo</label><input type="file" id="colog" accept="image/*">
+  <div class="row"><div><label>Colour 1</label><input type="color" id="c1"></div><div><label>Colour 2</label><input type="color" id="c2"></div><div><label>Background</label><input type="color" id="bgc"></div></div>
+  <div class="sw" id="sw"></div><div class="hint">Colours change the bill instantly and are remembered.</div>
+ </div>
+ <div class="card"><h2>📚 History (all bills)</h2><div class="row"><input id="q" placeholder="Search client or number"><select id="fs"><option value="">All</option><option>Paid</option><option>Advance</option><option>Unpaid</option></select></div><div class="hint" id="sum"></div><div id="list"></div><div class="btns"><button class="s" onclick="csv()">Copy history as CSV</button></div></div>
+</div>
+<div>
+ <div class="card noprint"><div class="btns" style="margin:0">
+  <button class="p" onclick="saveBill()">💾 Save bill</button>
+  <button class="g" onclick="wa()">WhatsApp to client</button>
+  <button onclick="tally()">Copy Tally XML</button></div>
+  <div class="hint">PDF: open the artifact menu → Export → PDF. WhatsApp opens with the bill message ready; attach the PDF there if you want the full design. Tally: copy the XML, save as a .xml file, then in Tally use Import Data → Vouchers.</div>
+  <div class="hint" id="msg"></div></div>
+ <div id="inv"></div>
+</div></div>
+<div id="viewer" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;align-items:center;justify-content:center;padding:16px"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $=s=>document.getElementById(s);
+const td=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const blank=()=>({type:'Quotation',no:String(DB.counter+1),issue:td(),due:td(6),cn:'',cp:'',ca:'',clogo:'',adv:0,pay:[],items:[{d:'',sub:'',price:0,qty:1}]});
+let DB={counter:2601,saved:[],clients:[],pin:'',co:{name:'Designwala Creation',phone:'+91 635 33 33 545 | +91 97265 31963',email:'designwalacreation@gmail.com',addr:'02-Ground Floor, Spectrum Com.Center, Near G.P.O, Relief Road, Ahmedabad, 380001',logo:'',c1:'#d4145a',c2:'#fbb034',bg:'#000000'}};
+try{const r=localStorage.getItem('dwb');if(r)DB=Object.assign(DB,JSON.parse(r))}catch(e){}
+let inv=blank();
+const save=()=>{try{localStorage.setItem('dwb',JSON.stringify(DB))}catch(e){$('msg').textContent='Could not save (storage full or blocked). Try a smaller logo.'}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const total=()=>inv.items.reduce((a,i)=>a+(+i.price||0)*(+i.qty||0),0);
+const fd=d=>d?d.split('-').reverse().join('/'):'';
+const presets=[['#d4145a','#fbb034','#000000'],['#0066ff','#00d4ff','#06101f'],['#16a34a','#a3e635','#07140b'],['#7c3aed','#ec4899','#12081f'],['#dc2626','#f97316','#1a0a0a'],['#111111','#888888','#ffffff']];
+function tg(){const r=document.documentElement;const d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#111113';r.dataset.theme=d?'light':'dark'}
+function fill(){['type','no','issue','due','cn','cp','ca'].forEach(k=>$(k).value=inv[k]);$('adv').value=inv.adv||'';
+ $('cpick').innerHTML='<option value="">— new client —</option>'+(DB.clients||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('cpick').value=inv.cid||'';const c=DB.co;$('co_upi').value=c.upi||'';$('pdate').value=td();$('co_name').value=c.name;$('co_phone').value=c.phone;$('co_email').value=c.email;$('co_addr').value=c.addr;$('c1').value=c.c1;$('c2').value=c.c2;$('bgc').value=c.bg;
+ $('items').innerHTML=inv.items.map((it,i)=>`<div class="item"><label>Item ${i+1} name</label><input data-i="${i}" data-k="d" value="${esc(it.d)}" placeholder="Brochure printing">
+ <label>Details (one per line)</label><textarea data-i="${i}" data-k="sub" placeholder="Printing : Multicolour&#10;Size : A4">${esc(it.sub)}</textarea>
+ <div class="row"><div><label>Price (each)</label><input type="number" data-i="${i}" data-k="price" value="${it.price||''}"></div><div><label>Qty</label><input type="number" data-i="${i}" data-k="qty" value="${it.qty||''}"></div></div>
+ ${inv.items.length>1?`<div class="btns"><button class="s" onclick="inv.items.splice(${i},1);fill();draw()">Remove</button></div>`:''}</div>`).join('');
+ $('sw').innerHTML=presets.map((p,i)=>`<i title="Preset ${i+1}" onclick="preset(${i})" style="background:linear-gradient(90deg,${p[0]},${p[1]})"></i>`).join('');
+ lst()}
+function preset(i){const p=presets[i];Object.assign(DB.co,{c1:p[0],c2:p[1],bg:p[2]});save();fill();draw()}
+function addItem(){inv.items.push({d:'',sub:'',price:0,qty:1});fill();draw()}
+let pendShot='';
+function shot(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
+function view(src){const v=$('viewer');v.innerHTML=`<img src="${src}" alt="" style="max-width:100%;max-height:100%;border-radius:8px">`;v.style.display='flex'}
+function clrShot(){pendShot='';$('pshot').value='';$('pprev').innerHTML=''}
+function attach(i,f){if(f)shot(f,d=>{inv.pay[i].shot=d;draw()})}
+function fullPay(){const t=total(),r=t-(+inv.adv||0);if(r>0){inv.pay=inv.pay||[];inv.pay.push({date:td(),amt:r,shot:pendShot})}inv.adv=t;clrShot();fill();draw()}
+function addPay(){const a=+$('pamt').value;if(!a)return;inv.pay=inv.pay||[];inv.pay.push({date:$('pdate').value||td(),amt:a,shot:pendShot});inv.adv=(+inv.adv||0)+a;$('pamt').value='';clrShot();fill();draw()}
+function delPay(i){const p=inv.pay.splice(i,1)[0];inv.adv=Math.max(0,(+inv.adv||0)-p.amt);fill();draw()}
+function qrHtml(rem){const u=(DB.co.upi||'').replace(/\s/g,'');if(!u||rem<=0)return'';try{const q=qrcode(0,'M');q.addData(`upi://pay?pa=${u}&pn=${encodeURIComponent(DB.co.name)}&am=${rem}&cu=INR&tn=${encodeURIComponent(inv.type+' '+inv.no)}`);q.make();return `<div class="qr">SCAN TO PAY<br><div><img src="${q.createDataURL(4)}" alt=""></div><br>${inr(rem)}</div>`}catch(e){return''}}
+function copyTxt(s,ok){const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();$('msg').textContent=r?ok:'Could not copy automatically.';note(r?ok:'Could not copy automatically.')}
+function newBill(){inv=blank();fill();draw()}
+function draw(){const c=DB.co,t=total(),a=Math.min(+inv.adv||0,t),rem=t-a,paid=t>0&&rem<=0;
+ const el=$('inv');el.style.setProperty('--c1',c.c1);el.style.setProperty('--c2',c.c2);el.style.setProperty('--bg',c.bg);
+ el.style.color=c.bg==='#ffffff'?'#111':'#fff';
+ const lines=inv.items.map((it,i)=>`<div class="ln"><div>${i+1}. ${esc(it.d)}<small>${esc(it.sub)}</small></div><div>${inr(it.price)} (Per Pcs)</div><div>${esc(it.qty)}</div><div>${inr((+it.price||0)*(+it.qty||0))}/-</div></div>`).join('');
+ el.innerHTML=`${paid?'<div class="paid">PAID</div>':''}
+ <div class="top"><div><h3>${esc(inv.type.toUpperCase())}</h3><span class="no gr">#${esc(inv.no)}</span></div><div style="font-size:12px">Issued : ${fd(inv.issue)}<br>Due : ${fd(inv.due)}</div></div>
+ <div class="bt"><div><div>Billed To :</div><div class="cn">${esc(inv.cn)||'Client name'}</div><div style="font-size:14px">${inv.cp?'Contact : '+esc(inv.cp)+'<br>':''}${inv.ca?'Add : '+esc(inv.ca):''}</div></div>${inv.clogo?`<img class="cl" src="${inv.clogo}" alt="">`:''}</div>
+ <div class="hd gr"><div>DESCRIPTION</div><div>PRICE</div><div>QTY</div><div>SUBTOTAL</div></div>${lines}
+ <div class="tot gr"><div>TOTAL</div><div>${inr(t)}/-</div></div>
+ <div class="sm"><span>${paid?'Paid':'Advance'}</span><b>${inr(a)}/-</b></div><div class="sm"><span>Remaining</span><b>${inr(rem)}/-</b></div>
+ <div class="ft"><div>${c.logo?`<img src="${c.logo}" alt=""><br>`:`<b style="font-size:18px;color:var(--c2)">${esc(c.name)}</b><br>`}${esc(c.phone)}<br>${esc(c.email)}<br>${esc(c.addr)}</div>${qrHtml(rem)}</div>
+ <div class="note">This is a computer-generated ${inv.type.toLowerCase()} and does not require a signature.</div>`;
+ $('paylog').innerHTML=(inv.pay||[]).map((p,i)=>`<div class="sv"><span><button class="s" onclick="tick(${i})" style="${p.ok?'background:#1a9d4b;color:#fff;border-color:#1a9d4b':''}">${p.ok?'✔ Received':'☐ Tick'}</button> ${fd(p.date)} · ${inr(p.amt)} ${p.shot?`<img src="${p.shot}" onclick="view(this.src)" alt="screenshot" style="height:34px;border-radius:4px;vertical-align:middle;cursor:pointer;margin-left:6px">`:`<label style="display:inline;margin:0 0 0 6px;cursor:pointer;font-size:12px;color:var(--ac)">📎 Attach screenshot<input type="file" accept="image/*" hidden onchange="attach(${i},this.files[0])"></label>`}</span><button class="s" onclick="delPay(${i})">✕</button></div>`).join('');
+ $('payhint').textContent=`Total ${inr(t)} · Received ${inr(a)} · Remaining ${inr(rem)}`+(paid?' · Fully paid ✔':'')}
+function bind(){
+ $('q').addEventListener('input',lst);$('fs').addEventListener('change',lst);
+ $('cpick').addEventListener('change',e=>{const c=(DB.clients||[]).find(x=>x.id===e.target.value);if(c){Object.assign(inv,{cn:c.name,cp:c.phone,ca:c.addr,clogo:c.logo||'',cid:c.id});fill();draw()}});
+ $('pshot').addEventListener('change',e=>{const f=e.target.files[0];if(f)shot(f,d=>{pendShot=d;$('pprev').innerHTML=`<img src="${d}" alt="" style="height:56px;border-radius:6px;vertical-align:middle"> attached – now tap Record payment`})});
+ ['type','no','issue','due','cn','cp','ca'].forEach(k=>$(k).addEventListener('input',e=>{inv[k]=e.target.value;draw()}));
+ $('adv').addEventListener('input',e=>{inv.adv=+e.target.value||0;draw()});
+ $('items').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){inv.items[+t.dataset.i][t.dataset.k]=t.value;draw()}});
+ [['co_name','name'],['co_phone','phone'],['co_email','email'],['co_addr','addr'],['c1','c1'],['c2','c2'],['bgc','bg'],['co_upi','upi']].forEach(([id,k])=>$(id).addEventListener('input',e=>{DB.co[k]=e.target.value;save();draw()}));
+ const img=(id,cb)=>$(id).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,400/im.width),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/png'));save();draw()};im.src=r.result};r.readAsDataURL(f)});
+ img('clogo',d=>inv.clogo=d);img('colog',d=>DB.co.logo=d)}
+function saveBill(){upC();const i=DB.saved.findIndex(s=>s.no===inv.no&&s.type===inv.type);const c=JSON.parse(JSON.stringify(inv));if(i>=0)DB.saved[i]=c;else DB.saved.unshift(c);
+ const n=parseInt(inv.no);if(n>DB.counter)DB.counter=n;save();lst();$('msg').textContent='Saved ✔'}
+const stat=s=>{const t=s.items.reduce((a,x)=>a+x.price*x.qty,0);return{t,r:t-(+s.adv||0),ok:!!(s.pay&&s.pay.length&&s.pay.every(p=>p.ok)),st:t>0&&s.adv>=t?'Paid':s.adv>0?'Advance':'Unpaid'}};
+const kp=(l,v)=>`<div class="card" style="margin:0"><div class="hint" style="margin:0">${l}</div><div style="font-size:20px;font-weight:700">${v}</div></div>`;
+const H=t=>`<h2 style="margin:6px 0 10px;font-size:18px">${t}</h2>`;
+const wnum=p=>{p=(p||'').replace(/\D/g,'');return p.length===10?'91'+p:p};
+function note(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>e.style.display='none',3200)}
+function go(v){['dash','bill','cli','adm'].forEach(k=>{$('v_'+k).style.display=k===v?(k==='bill'?'':'block'):'none'});document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='dash')rDash();if(v==='cli')rCli();if(v==='adm')rAdm();window.scrollTo(0,0)}
+function tick(i){inv.pay[i].ok=!inv.pay[i].ok;if(DB.saved.some(s=>s.no===inv.no&&s.type===inv.type))saveBill();draw()}
+function tk(i,j){const p=DB.saved[i].pay[j];p.ok=!p.ok;save();lst()}
+function openB(i){loadB(i);go('bill')}
+function upC(){if(!inv.cn.trim())return;DB.clients=DB.clients||[];const n=inv.cn.trim().toLowerCase();let c=DB.clients.find(x=>x.id===inv.cid&&x.name.toLowerCase()===n)||DB.clients.find(x=>x.name.toLowerCase()===n&&x.phone===inv.cp);
+ if(!c){c={id:'c'+Date.now(),name:inv.cn.trim(),phone:inv.cp,addr:inv.ca,logo:inv.clogo,status:'Active',note:'',fu:''};DB.clients.push(c)}else Object.assign(c,{phone:inv.cp||c.phone,addr:inv.ca||c.addr,logo:inv.clogo||c.logo});inv.cid=c.id}
+function remind(i){const s=DB.saved[i],k=stat(s),p=wnum(s.cp);if(!p)return note('No phone number on this bill');const u=DB.co.upi?`\nPay via UPI: ${DB.co.upi}`:'';window.open('https://wa.me/'+p+'?text='+encodeURIComponent(`Hello ${s.cn},\nFriendly reminder from *${DB.co.name}*: ${s.type} #${s.no} has *${inr(k.r)}* pending (due ${fd(s.due)}).${u}\nThank you!`),'_blank')}
+function rDash(){const M=DB.saved.map((s,i)=>({s,i,k:stat(s)})),t0=td(),by={Paid:0,Advance:0,Unpaid:0,od:0},mon={},ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');let T=0,R=0,un=0;
+ M.forEach(({s,k})=>{T+=k.t;R+=Math.max(0,k.r);by[k.st]++;if(k.r>0&&s.due&&s.due<t0)by.od++;(s.pay||[]).forEach(p=>{if(!p.ok)un++});const m=(s.issue||'').slice(0,7);mon[m]=(mon[m]||0)+k.t});
+ const ms=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return ym(d)}),mx=Math.max(1,...ms.map(m=>mon[m]||0)),n=M.length||1,p=by.Paid/n*100,a=p+by.Advance/n*100,fu=(DB.clients||[]).filter(c=>c.fu&&c.fu<=t0).length;
+ const kc=(l,v,c='')=>`<div class="kc ${c}"><small>${l}</small><div class="v">${v}</div></div>`,sc=(l,v,bg)=>`<div class="sc" style="background:${bg}">${l}<b>${v}</b></div>`;
+ $('v_dash').innerHTML=`<h1 style="font-size:28px;margin:4px 0">Hello, ${esc(DB.co.name)}! 👋</h1><div class="hint" style="margin:0 0 16px">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})} · here’s what’s happening with your bills.</div>
+ <div class="dg">${kc('Total billed',inr(T),'pr')}${kc('Received',inr(T-R))}${kc('Pending',inr(R))}${kc('This month',inr(mon[ms[5]]||0))}</div>
+ <div class="ch"><div class="card"><h2>Billing · last 6 months</h2><div class="bars">${ms.map(m=>`<div class="bar" title="${inr(mon[m]||0)}"><i style="height:${Math.round((mon[m]||0)/mx*100)}%"></i><small>${new Date(m+'-15').toLocaleString('en',{month:'short'})}</small></div>`).join('')}</div></div>
+ <div class="card"><h2>Payment status</h2><div class="dn" style="background:${M.length?`conic-gradient(#3ddc84 0 ${p}%,#ffc83d ${p}% ${a}%,#ff7a7a ${a}% 100%)`:'#ddd'}"></div><div class="hint" style="text-align:center">🟢 Paid ${by.Paid} · 🟡 Advance ${by.Advance} · 🔴 Unpaid ${by.Unpaid}</div></div></div>
+ <div class="dg" style="margin-top:14px">${sc('Unpaid',by.Unpaid,'#ffb27a')}${sc('Advance received',by.Advance,'#ffe27a')}${sc('Fully paid',by.Paid,'#86e8a8')}${sc('Overdue',by.od,'#9db4ff')}</div>
+ <div class="dg" style="grid-template-columns:1fr 1fr"><div class="kc"><small>Bills</small><div class="v">${M.length}</div><div class="hint">${by.Advance+by.Unpaid} awaiting payment · ${un} payments to tick ☐</div></div><div class="kc"><small>Clients (CRM)</small><div class="v">${(DB.clients||[]).length}</div><div class="hint">${fu} follow-ups due</div></div></div>
+ <div class="card"><h2>Recent bills</h2><div class="tw"><div class="tr h"><span>Bill</span><span>Client</span><span>Date</span><span>Amount</span><span>Pending</span><span>Status</span><span></span></div>${M.slice(0,8).map(({s,i,k})=>`<div class="tr"><b>#${esc(s.no)}</b><span>${esc(s.cn||'—')}</span><span>${fd(s.issue)}</span><span>${inr(k.t)}</span><span>${inr(Math.max(0,k.r))}</span><span class="tag ${k.st}" style="justify-self:start">${k.st}${k.ok?' ✔':''}</span><span><button class="s" onclick="openB(${i})">Open</button> ${k.r>0?`<button class="s g" onclick="remind(${i})">Remind</button>`:''}</span></div>`).join('')||'<div class="hint" style="padding:12px">No bills yet. Create one in Billing.</div>'}</div></div>`}
+function rDashOld(){const M=DB.saved.map((s,i)=>({s,i,k:stat(s)})),t0=td(),ym=t0.slice(0,7),by={};let T=0,R=0,mo=0,un=0;
+ M.forEach(({s,k})=>{T+=k.t;R+=Math.max(0,k.r);if((s.issue||'').slice(0,7)===ym)mo+=k.t;(s.pay||[]).forEach(p=>{if(!p.ok)un++});if(k.r>0){const n=s.cn||'—';by[n]=(by[n]||0)+k.r}});
+ const od=M.filter(({s,k})=>k.r>0&&s.due&&s.due<t0),fu=(DB.clients||[]).filter(c=>c.fu&&c.fu<=t0),top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $('v_dash').innerHTML=H('📊 Dashboard')+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">${kp('Total billed',inr(T))}${kp('Received',inr(T-R))}${kp('Pending',inr(R))}${kp('This month',inr(mo))}${kp('Bills',M.length)}${kp('Clients',(DB.clients||[]).length)}${kp('Payments to tick ☐',un)}</div>`
+ +`<div class="card"><h2>⏰ Overdue payments (${od.length})</h2>${od.map(({s,i,k})=>`<div class="sv"><span>${esc(s.cn)} · #${esc(s.no)} · pending ${inr(k.r)} · due ${fd(s.due)}</span><span><button class="s g" onclick="remind(${i})">Remind</button> <button class="s" onclick="openB(${i})">Open</button></span></div>`).join('')||'<div class="hint">Nothing overdue 🎉</div>'}</div>`
+ +`<div class="card"><h2>📞 Follow-ups due (${fu.length})</h2>${fu.map(c=>`<div class="sv"><span>${esc(c.name)} · ${fd(c.fu)}<br><small>${esc(c.note)}</small></span><button class="s" onclick="go('cli')">Clients</button></div>`).join('')||'<div class="hint">No follow-ups due.</div>'}</div>`
+ +`<div class="card"><h2>💰 Top pending clients</h2>${top.map(([n,v])=>`<div class="sv"><span>${esc(n)}</span><b>${inr(v)}</b></div>`).join('')||'<div class="hint">No pending amounts.</div>'}</div>`}
+let cq='',cf='',carm='',unl=false,wp=false;
+function rCli(){$('v_cli').innerHTML=H('👥 Clients (CRM)')+`<div class="card"><h2>Add client / lead</h2><div class="row"><input id="ncn" placeholder="Name"><input id="ncp" placeholder="WhatsApp number"></div><input id="nca" placeholder="Address" style="margin-top:8px"><div class="btns"><button class="p" onclick="addC()">＋ Add client</button></div></div><div class="row"><input placeholder="Search clients" value="${esc(cq)}" oninput="cq=this.value;clList()"><select onchange="cf=this.value;clList()">${['','Lead','Active','Inactive'].map(o=>`<option value="${o}" ${o===cf?'selected':''}>${o||'All'}</option>`).join('')}</select></div><div id="clist" style="margin-top:12px"></div>`;clList()}
+function addC(){const n=$('ncn').value.trim();if(!n)return note('Enter the client name');DB.clients.push({id:'c'+Date.now(),name:n,phone:$('ncp').value,addr:$('nca').value,logo:'',status:'Lead',note:'',fu:''});save();rCli()}
+function clList(){const L=(DB.clients||[]).filter(c=>(!cq||(c.name+c.phone).toLowerCase().includes(cq.toLowerCase()))&&(!cf||c.status===cf));
+ $('clist').innerHTML=L.map(c=>{const B=DB.saved.filter(s=>s.cid===c.id||(!s.cid&&s.cn===c.name)).map(stat);let T=0,R=0;B.forEach(k=>{T+=k.t;R+=Math.max(0,k.r)});
+ return `<div class="card">${c.logo?`<img src="${c.logo}" alt="" style="height:30px;float:right;border-radius:4px">`:''}<b>${esc(c.name)}</b> <span class="tag">${c.status}</span><div class="hint">${esc(c.phone)} · ${esc(c.addr)}</div><div style="margin:6px 0">Billed ${inr(T)} · Paid ${inr(T-R)} · <b>Pending ${inr(R)}</b> · ${B.length} bills</div><div class="row"><select onchange="cset('${c.id}','status',this.value);clList()">${['Lead','Active','Inactive'].map(o=>`<option ${o===c.status?'selected':''}>${o}</option>`).join('')}</select><input type="date" value="${c.fu||''}" title="Follow-up date" onchange="cset('${c.id}','fu',this.value)"></div><textarea placeholder="Notes / follow-up details" onchange="cset('${c.id}','note',this.value)">${esc(c.note)}</textarea><div class="btns"><button class="s p" onclick="cBill('${c.id}')">＋ New bill</button><button class="s g" onclick="cWa('${c.id}')">WhatsApp</button><button class="s" onclick="cDel('${c.id}')">${carm===c.id?'Sure?':'Delete'}</button></div></div>`}).join('')||'<div class="hint">No clients yet. Clients are added automatically when you save a bill.</div>'}
+function cset(id,k,v){const c=DB.clients.find(x=>x.id===id);if(c){c[k]=v;save()}}
+function cBill(id){const c=DB.clients.find(x=>x.id===id);newBill();Object.assign(inv,{cn:c.name,cp:c.phone,ca:c.addr,clogo:c.logo||'',cid:id});fill();draw();go('bill')}
+function cWa(id){const c=DB.clients.find(x=>x.id===id),p=wnum(c.phone);if(!p)return note('No phone number');window.open('https://wa.me/'+p,'_blank')}
+function cDel(id){if(carm===id){DB.clients=DB.clients.filter(x=>x.id!==id);save();carm=''}else carm=id;clList()}
+function rAdm(){const el=$('v_adm');
+ if(DB.pin&&!unl){el.innerHTML=H('⚙️ Admin')+`<div class="card"><h2>🔒 Enter admin PIN</h2><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><div class="btns"><button class="p" onclick="if($('pin').value===DB.pin){unl=true;rAdm()}else note('Wrong PIN')">Unlock</button></div></div>`;return}
+ el.innerHTML=H('⚙️ Admin panel')+`<div class="card"><h2>Overview</h2><div class="hint">${DB.saved.length} bills · ${DB.clients.length} clients · next number ${DB.counter+1}</div><div class="btns"><button onclick="go('bill');$('co_name').scrollIntoView()">Edit company, logo &amp; colours</button></div></div>`
+ +`<div class="card"><h2>Next bill number</h2><div class="row"><input id="nn" type="number" value="${DB.counter+1}"><button onclick="DB.counter=(+$('nn').value||1)-1;save();note('Saved');rAdm()">Set</button></div></div>`
+ +`<div class="card"><h2>🔐 Admin PIN</h2><div class="row"><input id="np" type="password" inputmode="numeric" placeholder="${DB.pin?'New PIN (blank = remove)':'Set a PIN'}"><button onclick="DB.pin=$('np').value;unl=true;save();note(DB.pin?'PIN set':'PIN removed');rAdm()">Save</button></div><div class="hint">This only locks this panel on this device. It isn’t full security.</div></div>`
+ +`<div class="card"><h2>💾 Backup &amp; restore</h2><div class="btns"><button class="p" onclick="copyTxt(JSON.stringify(DB),'Backup copied. Paste it into a notes app or email it to yourself.')">Copy full backup</button></div><label>Restore: paste a backup here</label><textarea id="rs"></textarea><div class="btns"><button onclick="restore()">Restore</button></div></div>`
+ +`<div class="card"><h2>⚠️ Danger zone</h2><div class="btns"><button onclick="wipe()">${wp?'Tap again to delete ALL bills & clients':'Delete all bills & clients'}</button></div></div>`}
+function restore(){try{const d=JSON.parse($('rs').value);if(!d.saved||!d.co)throw 0;DB=Object.assign({clients:[],pin:''},d);save();fill();draw();note('Restored ✔');rAdm()}catch(e){note('Invalid backup')}}
+function wipe(){if(!wp){wp=true;rAdm();return}wp=false;DB.saved=[];DB.clients=[];save();lst();note('All bills & clients deleted');rAdm()}
+let arm=-1;
+function delB(i){if(arm===i){DB.saved.splice(i,1);save();arm=-1}else arm=i;lst()}
+function lst(){const q=($('q').value||'').toLowerCase(),f=$('fs').value;let T=0,R=0,n=0,rows='';
+ DB.saved.forEach((s,i)=>{const k=stat(s);if(f&&k.st!==f)return;if(q&&!((s.cn||'')+s.no).toLowerCase().includes(q))return;n++;T+=k.t;R+=Math.max(0,k.r);
+ rows+=`<div class="sv"><span>${esc(s.type[0])}#${esc(s.no)} · ${esc(s.cn||'—')} · ${fd(s.issue)}<br>${inr(k.t)} · pending ${inr(Math.max(0,k.r))} <span class="tag ${k.st}">${k.st}${k.ok?' ✔':''}</span>${(s.pay||[]).map((p,j)=>`<br><small style="color:var(--mut)"><a href="#" onclick="tk(${i},${j});return false" style="text-decoration:none">${p.ok?'✅':'⬜'}</a> ${fd(p.date)} received ${inr(p.amt)}${p.shot?` <a href="#" onclick="view(DB.saved[${i}].pay[${j}].shot);return false" style="color:var(--ac)">📎 screenshot</a>`:''}</small>`).join('')}</span><span><button class="s" onclick="loadB(${i})">Open</button> <button class="s" onclick="delB(${i})">${arm===i?'Sure?':'✕'}</button></span></div>`});
+ $('sum').textContent=`${n} bills · Billed ${inr(T)} · Received ${inr(T-R)} · Pending ${inr(R)}`;
+ $('list').innerHTML=rows||'<div class="hint">No bills found.</div>'}
+function csv(){const h='Type,No,Date,Client,Phone,Total,Received,Pending,Status';const r=DB.saved.map(s=>{const k=stat(s);return [s.type,s.no,s.issue,s.cn,s.cp,k.t,s.adv||0,Math.max(0,k.r),k.st].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')});copyTxt([h,...r].join('\n'),'History CSV copied. Paste it into Excel or Google Sheets.')}
+function loadB(i){inv=JSON.parse(JSON.stringify(DB.saved[i]));inv.pay=inv.pay||[];fill();draw();window.scrollTo(0,0)}
+function wa(){const t=total(),a=Math.min(+inv.adv||0,t),rem=t-a;let p=(inv.cp||'').replace(/\D/g,'');if(p.length===10)p='91'+p;
+ if(!p){$('msg').textContent='Enter the client’s WhatsApp number first.';return}
+ const L=inv.items.map((x,i)=>`${i+1}. ${x.d} – ${x.qty} × ${inr(x.price)} = ${inr(x.qty*x.price)}`).join('\n');
+ const m=`Hello ${inv.cn||''},\n*${DB.co.name}* – ${inv.type} #${inv.no}\nDate: ${fd(inv.issue)} | Due: ${fd(inv.due)}\n\n${L}\n\n*Total: ${inr(t)}*\n`+(rem<=0&&t>0?'✅ Full payment received. Thank you!':`Advance: ${inr(a)}\n*Remaining: ${inr(rem)}*`)+`\n\n${DB.co.phone}\n${DB.co.email}`;
+ window.open('https://wa.me/'+p+'?text='+encodeURIComponent(m),'_blank');saveBill()}
+function tally(){const t=total(),x=s=>esc(s),d=inv.issue.replace(/-/g,''),vt=inv.type==='Invoice'?'Sales':'Sales';
+ const xml=`<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER VCHTYPE="${vt}" ACTION="Create"><DATE>${d}</DATE><VOUCHERTYPENAME>${vt}</VOUCHERTYPENAME><VOUCHERNUMBER>${x(inv.no)}</VOUCHERNUMBER><PARTYLEDGERNAME>${x(inv.cn)}</PARTYLEDGERNAME><NARRATION>${inv.type} #${x(inv.no)}</NARRATION><ALLLEDGERENTRIES.LIST><LEDGERNAME>${x(inv.cn)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${t}</AMOUNT></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Sales</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${t}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+ const ta=document.createElement('textarea');ta.value=xml;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+ $('msg').textContent=ok?'Tally XML copied. Client ledger and a “Sales” ledger must exist in Tally.':'Could not copy automatically.'}
+fill();bind();draw();go('dash');
+</script></body></html>
